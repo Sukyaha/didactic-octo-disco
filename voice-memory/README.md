@@ -6,4 +6,4 @@ Next to Send, pick ChatGPT, Grok, Claude, or Gemini. All four stay visible. The 
 
 Desktop: Space toggles the mic, `/` searches, `G` sends the visible notes to the chosen helper. Paste or drop a `.txt` / `.json` file to import.
 
-Use Chrome or Edge on HTTPS. Allow the microphone, tap or click the mic, speak, tap again to save.
+Use Chrome or Edge on HTTPS. Allow the microphone, tap or click the mic, speak, tap again to save. If the mic will not start, the page says whether it is blocked, missing, or busy.
