@@ -345,13 +345,8 @@ function ensureRecognition() {
 
   recognition.onerror = (event) => {
     if (event.error === "no-speech" || event.error === "aborted") return;
-    if (event.error === "not-allowed") {
-      toast("Microphone permission blocked");
-      els.hint.textContent = "Allow the mic in the browser address bar, then try again.";
-    } else {
-      toast(`Mic error: ${event.error}`);
-    }
     stopListening(false);
+    explainMicError(event.error);
   };
 
   recognition.onend = () => {
@@ -365,6 +360,39 @@ function ensureRecognition() {
   };
 
   return recognition;
+}
+
+async function explainMicError(code) {
+  let message = "The microphone could not start. Try again in Chrome or Edge.";
+  if (code === "network") {
+    message = "Speech recognition needs the internet. Check the connection and try again.";
+  } else if (code === "audio-capture" || code === "not-allowed" || code === "service-not-allowed") {
+    message = await microphoneMessage();
+  }
+  toast(message);
+  els.hint.textContent = message;
+}
+
+async function microphoneMessage() {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return "This page cannot use the microphone here. Open it in Chrome or Edge.";
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((track) => track.stop());
+    return "The microphone is available, but speech recognition was not allowed. Allow the mic in the address bar, then try again.";
+  } catch (err) {
+    if (err.name === "NotFoundError" || err.name === "DevicesNotFoundError") {
+      return "No microphone was found. Plug one in, or check the sound settings, then try again.";
+    }
+    if (err.name === "NotReadableError" || err.name === "TrackStartError") {
+      return "The microphone is busy or could not be opened. Close other apps that are using it, then try again.";
+    }
+    if (err.name === "SecurityError") {
+      return "This page is not allowed to use the microphone here. Open it in Chrome or Edge.";
+    }
+    return "The microphone is blocked. Click the lock or microphone icon in the address bar, allow it, then try again.";
+  }
 }
 
 function toggleMic() {
